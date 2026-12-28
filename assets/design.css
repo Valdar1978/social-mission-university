@@ -241,3 +241,11 @@
 @media(min-width:1391px){
  #hd .menu>a,#hd .menu .grp>button{padding-inline:11px}
 }
+
+/* Keep the quote below the first viewport on desktop. */
+@media (min-width: 961px) {
+  :is(body,#_#_) #s-home .v-hero {
+    min-height: max(478px, calc(100vh - var(--hh) - var(--subh)));
+    min-height: max(478px, calc(100dvh - var(--hh) - var(--subh)));
+  }
+}
