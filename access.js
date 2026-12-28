@@ -121,7 +121,7 @@
          if(!entry.isIntersecting)continue;
          const img=entry.target,name=img.dataset.secure;
          observer.unobserve(img);
-         picture(name).then(src=>{img.src=src}).catch(()=>{
+         picture(name).then(src=>{delete img.dataset.preview;img.src=src}).catch(()=>{
            cache.delete(name);
            if(!img.dataset.retried){img.dataset.retried='1';setTimeout(()=>observer.observe(img),3000)}
          });
@@ -130,17 +130,21 @@
      const previews=new Map();
      document.querySelectorAll('img[data-secure]').forEach(img=>{
        const name=img.dataset.secure;
-       if(files.portraits?.[name]&&img.closest('#x-people,#x-say')){
+       img.addEventListener('load',()=>{
+         if(img.naturalWidth)img.classList.add('photo-loaded');
+       });
+       img.addEventListener('error',()=>img.classList.remove('photo-loaded'));
+       if(files.portraits?.[name]){
          if(!previews.has(name))previews.set(name,url(bytes(files.portraits[name]),'image/webp'));
          img.loading='eager';
-         img.src=previews.get(name);
+         img.dataset.preview='true';img.src=previews.get(name);
        }
        observer.observe(img);
      });
      document.addEventListener('prepare-story',e=>{
        const img=e.target,name=img.dataset.secure;
-       if(!name||!img.closest('.story')||img.hasAttribute('src'))return;
-       picture(name).then(src=>img.src=src).catch(()=>cache.delete(name));
+       if(!name||!img.closest('.story')||(!img.dataset.preview&&img.hasAttribute('src')))return;
+       picture(name).then(src=>{delete img.dataset.preview;img.src=src}).catch(()=>cache.delete(name));
      });
      const done=()=>document.getElementById('preparing')?.remove();
      void document.body.offsetHeight;

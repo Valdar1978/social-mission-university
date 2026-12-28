@@ -91,7 +91,7 @@ section>svg.inside{pointer-events:none}
 <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
 <p id="status" role="status"></p><button id="enter">Войти</button>
 <p class="note">Для доступа к демоверсии используйте пароль от команды проекта.</p></form></main>
-<script type="application/json" id="build">{"rev":"9d6c4010d3bebd6d47d097cf1b9c0ca3","media":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98dvLcmklug7FdHnRn0/6mzbGwXaiTwtbAGdXDz2sl0W2DKG6CJ2C0VxZ5Krm4/WtfDm1eSFjehOpm6TMGQ==","size":578289,"count":1}</script><script>'use strict';
+<script type="application/json" id="build">{"rev":"8532d25dbb5f353f93017932cc41857e","media":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98fMm+lGrypsy+xhhUpSrwYqRr4RFrsew4Jk4+5op/m2hdjzviF2id8w6GolATl/+34PzbG/C0tYaxp0fsA==","size":610216,"count":1}</script><script>'use strict';
 (()=>{
  const field=document.querySelector('#password'),toggle=document.querySelector('#toggle');
  const status=document.querySelector('#status'),enter=document.querySelector('#enter');
@@ -214,7 +214,7 @@ section>svg.inside{pointer-events:none}
          if(!entry.isIntersecting)continue;
          const img=entry.target,name=img.dataset.secure;
          observer.unobserve(img);
-         picture(name).then(src=>{img.src=src}).catch(()=>{
+         picture(name).then(src=>{delete img.dataset.preview;img.src=src}).catch(()=>{
            cache.delete(name);
            if(!img.dataset.retried){img.dataset.retried='1';setTimeout(()=>observer.observe(img),3000)}
          });
@@ -223,17 +223,21 @@ section>svg.inside{pointer-events:none}
      const previews=new Map();
      document.querySelectorAll('img[data-secure]').forEach(img=>{
        const name=img.dataset.secure;
-       if(files.portraits?.[name]&&img.closest('#x-people,#x-say')){
+       img.addEventListener('load',()=>{
+         if(img.naturalWidth)img.classList.add('photo-loaded');
+       });
+       img.addEventListener('error',()=>img.classList.remove('photo-loaded'));
+       if(files.portraits?.[name]){
          if(!previews.has(name))previews.set(name,url(bytes(files.portraits[name]),'image/webp'));
          img.loading='eager';
-         img.src=previews.get(name);
+         img.dataset.preview='true';img.src=previews.get(name);
        }
        observer.observe(img);
      });
      document.addEventListener('prepare-story',e=>{
        const img=e.target,name=img.dataset.secure;
-       if(!name||!img.closest('.story')||img.hasAttribute('src'))return;
-       picture(name).then(src=>img.src=src).catch(()=>cache.delete(name));
+       if(!name||!img.closest('.story')||(!img.dataset.preview&&img.hasAttribute('src')))return;
+       picture(name).then(src=>{delete img.dataset.preview;img.src=src}).catch(()=>cache.delete(name));
      });
      const done=()=>document.getElementById('preparing')?.remove();
      void document.body.offsetHeight;
