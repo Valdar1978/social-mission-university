@@ -30,11 +30,20 @@
  async function fetchPart(name){
    for(let round=0;round<2;round++){
      const controller=new AbortController();
-     const timer=setTimeout(()=>controller.abort(),round?30000:18000);
+     const timer=setTimeout(()=>controller.abort(),name==='page-0'?105000:round?60000:35000);
      try{
-       const r=await fetch('content/'+name+'.bin?v='+meta.rev,{signal:controller.signal});
+       const r=await fetch('content/'+name+'.bin?v='+(name==='page-0'?meta.rev:meta.media||meta.rev),{signal:controller.signal});
        if(!r.ok)throw Error('load');
-       return new Uint8Array(await r.arrayBuffer());
+       if(name!=='page-0'||!r.body)return new Uint8Array(await r.arrayBuffer());
+       const reader=r.body.getReader(),blocks=[];
+       let received=0;
+       for(;;){
+         const {done,value}=await reader.read();
+         if(done)break;
+         blocks.push(value);received+=value.length;
+         if(opening)enter.textContent='Загружаем сайт · '+Math.min(99,Math.round(100*received/meta.size))+'%';
+       }
+       return new Uint8Array(await new Blob(blocks).arrayBuffer());
      }catch(e){if(round)throw e;await wait(300)}
      finally{clearTimeout(timer)}
    }

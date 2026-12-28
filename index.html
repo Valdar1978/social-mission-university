@@ -91,7 +91,7 @@ section>svg.inside{pointer-events:none}
 <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
 <p id="status" role="status"></p><button id="enter">Войти</button>
 <p class="note">Для доступа к демоверсии используйте пароль от команды проекта.</p></form></main>
-<script type="application/json" id="build">{"rev":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98XlAIBziO6sF/tHrl4/Y8QjWgug6kUWogYx/cw0poY0nHuvPDdNU1aGPmKL+wZkfSthZt0wrIgk2sHHqbg==","count":11}</script><script>'use strict';
+<script type="application/json" id="build">{"rev":"b57562ed4bf4e9fe1ee5f1e42ffc8e05","media":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98Xs6KhW20L3b6zs3g5Y28sqlRNN4GH0cIqhOXBktOXHgs7X+TmCI+9eePQTLuf+t3e5Y80YHcriXFqK5oQ==","size":526082,"count":1}</script><script>'use strict';
 (()=>{
  const field=document.querySelector('#password'),toggle=document.querySelector('#toggle');
  const status=document.querySelector('#status'),enter=document.querySelector('#enter');
@@ -123,11 +123,20 @@ section>svg.inside{pointer-events:none}
  async function fetchPart(name){
    for(let round=0;round<2;round++){
      const controller=new AbortController();
-     const timer=setTimeout(()=>controller.abort(),round?30000:18000);
+     const timer=setTimeout(()=>controller.abort(),name==='page-0'?105000:round?60000:35000);
      try{
-       const r=await fetch('content/'+name+'.bin?v='+meta.rev,{signal:controller.signal});
+       const r=await fetch('content/'+name+'.bin?v='+(name==='page-0'?meta.rev:meta.media||meta.rev),{signal:controller.signal});
        if(!r.ok)throw Error('load');
-       return new Uint8Array(await r.arrayBuffer());
+       if(name!=='page-0'||!r.body)return new Uint8Array(await r.arrayBuffer());
+       const reader=r.body.getReader(),blocks=[];
+       let received=0;
+       for(;;){
+         const {done,value}=await reader.read();
+         if(done)break;
+         blocks.push(value);received+=value.length;
+         if(opening)enter.textContent='Загружаем сайт · '+Math.min(99,Math.round(100*received/meta.size))+'%';
+       }
+       return new Uint8Array(await new Blob(blocks).arrayBuffer());
      }catch(e){if(round)throw e;await wait(300)}
      finally{clearTimeout(timer)}
    }
