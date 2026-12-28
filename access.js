@@ -121,21 +121,27 @@
          if(!entry.isIntersecting)continue;
          const img=entry.target,name=img.dataset.secure;
          observer.unobserve(img);
-         const slide=img.closest('.story');
-         if(slide&&!navigator.connection?.saveData){
-           const next=(slide.nextElementSibling||slide.parentElement.firstElementChild).querySelector('img[data-secure]');
-           setTimeout(()=>{
-             if(next&&!next.hasAttribute('src')&&slide.getBoundingClientRect().bottom>0&&!document.hidden)
-               picture(next.dataset.secure).then(src=>{if(!next.hasAttribute('src'))next.src=src}).catch(()=>cache.delete(next.dataset.secure));
-           },1000);
-         }
          picture(name).then(src=>{img.src=src}).catch(()=>{
            cache.delete(name);
            if(!img.dataset.retried){img.dataset.retried='1';setTimeout(()=>observer.observe(img),3000)}
          });
        }
      },{rootMargin:'500px'});
-     document.querySelectorAll('img[data-secure]').forEach(img=>observer.observe(img));
+     const previews=new Map();
+     document.querySelectorAll('img[data-secure]').forEach(img=>{
+       const name=img.dataset.secure;
+       if(files.portraits?.[name]&&img.closest('#x-people,#x-say')){
+         if(!previews.has(name))previews.set(name,url(bytes(files.portraits[name]),'image/webp'));
+         img.loading='eager';
+         img.src=previews.get(name);
+       }
+       observer.observe(img);
+     });
+     document.addEventListener('prepare-story',e=>{
+       const img=e.target,name=img.dataset.secure;
+       if(!name||!img.closest('.story')||img.hasAttribute('src'))return;
+       picture(name).then(src=>img.src=src).catch(()=>cache.delete(name));
+     });
      const done=()=>document.getElementById('preparing')?.remove();
      void document.body.offsetHeight;
      Promise.race([document.fonts.ready,wait(2200)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(done)));
