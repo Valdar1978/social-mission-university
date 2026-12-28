@@ -91,7 +91,7 @@ section>svg.inside{pointer-events:none}
 <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
 <p id="status" role="status"></p><button id="enter">Войти</button>
 <p class="note">Для доступа к демоверсии используйте пароль от команды проекта.</p></form></main>
-<script type="application/json" id="build">{"rev":"055f1797b130a625d439c9814e108264","wrapped":"BV8Xl7EwpiXUOcmBThCCZNCnllGGrYqWzAQuMZHjmuQJVdfXz+uFAT2+w2ia2cdEG6Ero/IuhgSNa+hxoPcQL2dQ2QWy8bkjq6u9NQ==","count":11}</script><script>'use strict';
+<script type="application/json" id="build">{"rev":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98XlAIBziO6sF/tHrl4/Y8QjWgug6kUWogYx/cw0poY0nHuvPDdNU1aGPmKL+wZkfSthZt0wrIgk2sHHqbg==","count":11}</script><script>'use strict';
 (()=>{
  const field=document.querySelector('#password'),toggle=document.querySelector('#toggle');
  const status=document.querySelector('#status'),enter=document.querySelector('#enter');
@@ -196,13 +196,24 @@ section>svg.inside{pointer-events:none}
        });
      });
      const cache=new Map();
+     function picture(name){
+       if(!cache.has(name))cache.set(name,fetchPart(name).then(b=>decrypt(key,b)).then(b=>url(b,'image/'+name.split('.').pop())));
+       return cache.get(name);
+     }
      const observer=new IntersectionObserver(entries=>{
        for(const entry of entries){
          if(!entry.isIntersecting)continue;
          const img=entry.target,name=img.dataset.secure;
          observer.unobserve(img);
-         if(!cache.has(name))cache.set(name,fetchPart(name).then(b=>decrypt(key,b)).then(b=>url(b,'image/'+name.split('.').pop())));
-         cache.get(name).then(src=>{img.src=src}).catch(()=>{
+         const slide=img.closest('.story');
+         if(slide&&!navigator.connection?.saveData){
+           const next=(slide.nextElementSibling||slide.parentElement.firstElementChild).querySelector('img[data-secure]');
+           setTimeout(()=>{
+             if(next&&!next.hasAttribute('src')&&slide.getBoundingClientRect().bottom>0&&!document.hidden)
+               picture(next.dataset.secure).then(src=>{if(!next.hasAttribute('src'))next.src=src}).catch(()=>cache.delete(next.dataset.secure));
+           },1000);
+         }
+         picture(name).then(src=>{img.src=src}).catch(()=>{
            cache.delete(name);
            if(!img.dataset.retried){img.dataset.retried='1';setTimeout(()=>observer.observe(img),3000)}
          });

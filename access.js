@@ -103,13 +103,24 @@
        });
      });
      const cache=new Map();
+     function picture(name){
+       if(!cache.has(name))cache.set(name,fetchPart(name).then(b=>decrypt(key,b)).then(b=>url(b,'image/'+name.split('.').pop())));
+       return cache.get(name);
+     }
      const observer=new IntersectionObserver(entries=>{
        for(const entry of entries){
          if(!entry.isIntersecting)continue;
          const img=entry.target,name=img.dataset.secure;
          observer.unobserve(img);
-         if(!cache.has(name))cache.set(name,fetchPart(name).then(b=>decrypt(key,b)).then(b=>url(b,'image/'+name.split('.').pop())));
-         cache.get(name).then(src=>{img.src=src}).catch(()=>{
+         const slide=img.closest('.story');
+         if(slide&&!navigator.connection?.saveData){
+           const next=(slide.nextElementSibling||slide.parentElement.firstElementChild).querySelector('img[data-secure]');
+           setTimeout(()=>{
+             if(next&&!next.hasAttribute('src')&&slide.getBoundingClientRect().bottom>0&&!document.hidden)
+               picture(next.dataset.secure).then(src=>{if(!next.hasAttribute('src'))next.src=src}).catch(()=>cache.delete(next.dataset.secure));
+           },1000);
+         }
+         picture(name).then(src=>{img.src=src}).catch(()=>{
            cache.delete(name);
            if(!img.dataset.retried){img.dataset.retried='1';setTimeout(()=>observer.observe(img),3000)}
          });
