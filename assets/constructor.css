@@ -1,3 +1,7 @@
+@font-face{font-family:'Fact';font-weight:400;font-style:normal;font-display:swap;src:url(./2fb3f0f27b96c1b3.woff2) format('woff2')}
+@font-face{font-family:'Fact';font-weight:500 600;font-style:normal;font-display:swap;src:url(./ae6042786d8c7da4.woff2) format('woff2')}
+@font-face{font-family:'Fact';font-weight:700;font-style:normal;font-display:swap;src:url(./78b42a7d86c50002.woff2) format('woff2')}
+@font-face{font-family:'Fact';font-weight:800 900;font-style:normal;font-display:swap;src:url(./8891f23f80ec781d.woff2) format('woff2')}
 
 :root{--p:#550577;--p2:#470465;--m:#80548f;--l:#aa82bb;--l2:#cdb5da;--l3:#e6d9ee;--l4:#f0e5f6;--soft:#f8f4fb;--txt:#550577;--body:#684573;--ff:'Fact',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
 
