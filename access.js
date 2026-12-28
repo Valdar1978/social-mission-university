@@ -67,7 +67,6 @@
    function url(data,type){return URL.createObjectURL(new Blob([data],{type}))}
    function resolve(text){return text.replace(/assets\/[\w.-]+/g,s=>urls[s]||s)}
    for(const [name,value] of Object.entries(files)){
-     if(name.endsWith('.docx'))urls[name]=url(bytes(value),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
      if(name.endsWith('.png'))urls[name]=url(bytes(value),'image/png');
    }
    for(const name of Object.keys(files)){
@@ -83,6 +82,26 @@
      .replace('</head>',()=>cover+'</head>');
    document.open();
    document.addEventListener('DOMContentLoaded',()=>{
+     // Documents are fetched only on demand. Keep a working native download link after decryption.
+     document.querySelectorAll('a[download][href$=".docx"]').forEach(link=>{
+       const name=link.getAttribute('href').split('/').pop();
+       link.addEventListener('click',async event=>{
+         if(link.href.startsWith('blob:'))return;
+         event.preventDefault();
+         if(link.hasAttribute('aria-busy'))return;
+         const original=link.dataset.normalLabel??=link.innerHTML;
+         link.setAttribute('aria-busy','true');
+         link.textContent='Готовим документ…';
+         try{
+           const file=await decrypt(key,await fetchPart(name));
+           link.href=url(file,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+           link.innerHTML=original;
+           link.click();
+         }catch{
+           link.textContent='Не удалось скачать. Повторить';
+         }finally{link.removeAttribute('aria-busy')}
+       });
+     });
      const cache=new Map();
      const observer=new IntersectionObserver(entries=>{
        for(const entry of entries){
