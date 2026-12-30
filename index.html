@@ -100,7 +100,7 @@ section>svg.inside{pointer-events:none}
 <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
 <p id="status" role="status"></p><button id="enter">Войти</button>
 <p class="note">Для доступа к демоверсии используйте пароль от команды проекта.</p></form></main>
-<script type="application/json" id="build">{"rev":"09f8c44a5d6263da43c94d16e274cf67","media":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98acRScD5MX1w3+nIl18rAcA5acNBBkOaV5vmYa3Dx3UY9avsGMqxKKGJ7cmOKzxf2ZaWl9NF9TaTs2maaA==","size":761006,"count":1}</script><script>'use strict';
+<script type="application/json" id="build">{"rev":"4db58e1ed9d9b37b65084b7d2b750014","media":"bfadcb328decee07cf76cac71a457df1","wrapped":"v63LMo3s7gfPdsrHGkV98Yx67pTyPZJreFqJkBezg7/R4mSGCQ3WhZ7s4CYqFUe6Ix8dedlnXNvyBD59EbdOppQETG5TasPBFY8P9w==","size":676584,"count":1}</script><script>'use strict';
 (()=>{
  const field=document.querySelector('#password'),toggle=document.querySelector('#toggle');
  const status=document.querySelector('#status'),enter=document.querySelector('#enter');
@@ -266,7 +266,7 @@ section>svg.inside{pointer-events:none}
      field.value='';
      display(data,key);
    }catch(error){
-     if(!opening&&error.name==='OperationError')status.textContent='Неверный пароль. Попробуйте ещё раз.';
+     if(!opening&&error.name==='OperationError')status.textContent='Неверный пароль. Попробуйте еще раз.';
      else status.textContent='Не удалось загрузить сайт. Проверьте соединение и повторите вход.';
      opening=false;enter.disabled=false;enter.textContent='Войти';field.focus();field.select();
    }
